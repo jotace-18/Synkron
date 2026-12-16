@@ -568,6 +568,32 @@ jobs:
           caddy:2.11.9-alpine
           caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
+      - name: Validar configuración HTTPS cloud
+        run: >-
+          docker run --rm --user 1000:1000
+          --env SYNKRON_HOST=synkron-jotace.duckdns.org
+          --env CAMPUS_HOST=campus-jotace.duckdns.org
+          --env SPORT_HOST=sport-jotace.duckdns.org
+          --env PERSONAL_HOST=personal-jotace.duckdns.org
+          --volume "$PWD/infra/gateway/Caddyfile.cloud:/etc/caddy/Caddyfile:ro"
+          caddy:2.11.9-alpine
+          caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  deployment:
+    name: Comprobar automatización de despliegue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Comprobar entrega y controles de despliegue sin servicios externos
+        run: python3 -m unittest discover -s infra/deploy -p 'test_*.py' -v
+
+      - name: Validar Compose cloud con configuración ficticia
+        run: python3 infra/deploy/cd.py validate
+
   docker:
     name: Comprobar imagen de ${{ matrix.service }}
     needs:
@@ -583,6 +609,7 @@ jobs:
         web,
         gateway,
         supporting-services,
+        deployment,
       ]
     runs-on: ubuntu-latest
     timeout-minutes: 15

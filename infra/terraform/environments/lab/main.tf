@@ -39,7 +39,11 @@ module "compute" {
   subnet_id           = module.network.subnet_ids["public"]
   vm_size             = "Standard_B2ls_v2"
   admin_username      = "synkron"
-  ssh_public_key      = file(pathexpand("~/.ssh/synkron-lab.pub"))
+  ssh_public_key = (
+    var.ssh_public_key != null
+    ? var.ssh_public_key
+    : file(pathexpand("~/.ssh/synkron-lab.pub"))
+  )
 
   depends_on = [module.network]
 

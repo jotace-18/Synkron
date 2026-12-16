@@ -1,0 +1,176 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synkron-cloud
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Auditar infraestructura
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    outputs:
+      resource_group: ${{ steps.target.outputs.resource_group }}
+      vm_name: ${{ steps.target.outputs.vm_name }}
+      public_ip: ${{ steps.target.outputs.public_ip }}
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AZURE_CORE_OUTPUT: none
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_VAR_admin_cidr: ${{ secrets.AZURE_ADMIN_CIDR }}
+      TF_VAR_github_actions_principal_id: ${{ secrets.AZURE_PRINCIPAL_ID }}
+      TF_VAR_ssh_public_key: ${{ secrets.AZURE_VM_SSH_PUBLIC_KEY }}
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Descargar el código validado por CI
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Comprobar que la versión sigue siendo la actual de main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 infra/deploy/cd.py current
+
+      - name: Autenticarse en Azure mediante OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Preparar Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: Inicializar el estado remoto del laboratorio
+        env:
+          TFSTATE_STORAGE_ACCOUNT: ${{ secrets.AZURE_TFSTATE_STORAGE_ACCOUNT }}
+        run: >-
+          terraform -chdir=infra/terraform/environments/lab init
+          -input=false
+          -lockfile=readonly
+          -backend-config="storage_account_name=$TFSTATE_STORAGE_ACCOUNT"
+          -backend-config="container_name=tfstate"
+          -backend-config="key=lab.tfstate"
+          -backend-config="use_azuread_auth=true"
+          -backend-config="use_cli=true"
+
+      - name: Validar configuración de Terraform
+        run: terraform -chdir=infra/terraform/environments/lab validate -no-color
+
+      - name: Auditar diferencias de infraestructura
+        shell: bash
+        run: |
+          plan_exit=0
+
+          terraform -chdir=infra/terraform/environments/lab plan \
+            -input=false \
+            -no-color \
+            -lock-timeout=60s \
+            -detailed-exitcode || plan_exit=$?
+
+          echo "Terraform plan: código $plan_exit" >> "$GITHUB_STEP_SUMMARY"
+
+          case "$plan_exit" in
+            0)
+              echo "Auditoría correcta: infraestructura sin diferencias." \
+                >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            2)
+              echo "::error::Terraform detecta diferencias. Despliegue bloqueado."
+              echo "Despliegue bloqueado por diferencias de infraestructura." \
+                >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+              ;;
+            *)
+              echo "::error::La auditoría de Terraform ha fallado con código $plan_exit."
+              echo "Despliegue bloqueado por error en la auditoría." \
+                >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+              ;;
+          esac
+
+      - name: Obtener la VM y la IP del estado auditado
+        id: target
+        run: python3 infra/deploy/cd.py outputs
+
+  deploy:
+    name: Desplegar y comprobar Synkron
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+
+    env:
+      AZURE_CORE_OUTPUT: none
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+      VM_ID: /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/${{ needs.audit.outputs.resource_group }}/providers/Microsoft.Compute/virtualMachines/${{ needs.audit.outputs.vm_name }}
+      PUBLIC_IP: ${{ needs.audit.outputs.public_ip }}
+
+    steps:
+      - name: Descargar la misma versión auditada
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Comprobar vigencia de la versión
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 infra/deploy/cd.py current
+
+      - name: Autenticarse en Azure mediante OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Autenticarse en GHCR para consultar las imágenes validadas
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Entregar versión cifrada y desplegar mediante Run Command
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYNKRON_CLOUD_ENV: ${{ secrets.SYNKRON_CLOUD_ENV }}
+        run: python3 infra/deploy/cd.py deploy
+
+      - name: Registrar un fallo de despliegue
+        if: failure()
+        run: |
+          echo "Despliegue fallido. Consultar el paso afectado y el recibo privado de la VM." \
+            >> "$GITHUB_STEP_SUMMARY"

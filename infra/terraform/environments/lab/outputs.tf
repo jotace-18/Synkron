@@ -18,6 +18,11 @@ output "public_ip_address" {
   value       = module.compute.public_ip_address
 }
 
+output "virtual_machine_id" {
+  description = "Identificador de la VM autorizada para el despliegue por Run Command."
+  value       = module.compute.virtual_machine_id
+}
+
 output "admin_username" {
   description = "Usuario administrador de la máquina del laboratorio."
   value       = module.compute.admin_username
