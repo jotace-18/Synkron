@@ -9,9 +9,10 @@ desplegar se comprueba que la infraestructura siga como está definida en Terraf
 También se han preparado los secretos, los permisos de GitHub Actions y la
 ubicación de los recursos en la Unión Europea.
 
-A fecha de **17/12/2026**, la máquina está preparada y las comprobaciones previas
-han terminado bien. El código está en `develop`. Todavía falta pasarlo a `main`
-y probar el recorrido completo, por lo que el hito sigue en desarrollo.
+A fecha de **17/12/2026**, el primer despliegue desde `main` ha terminado bien.
+También he abierto Synkron y Campus por HTTPS y probado las cuentas y la conexión
+académica. Quedan la segunda actualización, las pruebas de deriva y las demás
+comprobaciones del apartado final, por lo que el hito sigue en desarrollo.
 
 ## Cómo funciona el despliegue
 
@@ -187,12 +188,14 @@ El [bootstrap](../infra/terraform/bootstrap/github-actions.tf) crea la identidad
 
 ```text
 issuer:   https://token.actions.githubusercontent.com
-subject:  repo:jotace-18/Synkron:ref:refs/heads/main
+subject:  repo:jotace-18@81511004/Synkron@1395561435:ref:refs/heads/main
 audience: api://AzureADTokenExchange
 ```
 
 Esto permite que los jobs de esa rama soliciten el token OIDC con `id-token: write`
-y se conecten usando `azure/login`. Falta comprobar la conexión real desde Actions.
+y se conecten usando `azure/login`. La conexión real desde Actions ya ha pasado
+en los dos jobs de CD. El sujeto incluye los identificadores del propietario y
+del repositorio, que son los que GitHub envía en el token de este proyecto.
 
 Los [permisos asignados](../infra/terraform/environments/lab/github-actions.tf)
 y comprobados en Azure son:
@@ -206,8 +209,9 @@ y comprobados en Azure son:
 El rol propio solo incluye `Microsoft.Compute/virtualMachines/runCommand/action`.
 La identidad no tiene `Owner` ni `Contributor` en la suscripción. Aun así,
 Run Command ejecuta como root en esa VM, por lo que hay que proteger quién puede
-modificar el código y los workflows de `main`. No se han comprobado todavía las
-reglas de protección de la rama ni los permisos efectivos desde Actions.
+modificar el código y los workflows de `main`. Los permisos necesarios para
+auditar y desplegar ya se han usado desde Actions. Las reglas de protección de
+la rama siguen sin comprobarse.
 
 ## Acceso desde Internet
 
@@ -229,7 +233,8 @@ y `AZURE_ADMIN_CIDR` en GitHub y aplicar el cambio.
 
 Caddy publica las rutas necesarias y bloquea `/internal`. Los orígenes están
 configurados con HTTPS y las cookies son seguras. Las API siguen comprobando la
-sesión y los permisos. Falta comprobar los certificados y el acceso real a la aplicación.
+sesión y los permisos. CD ha comprobado HTTPS en las cuatro interfaces y he
+probado el acceso a Synkron y Campus desde el navegador sin avisos de certificado.
 
 ## Responsabilidad compartida y ubicación de los datos
 
@@ -253,7 +258,7 @@ Los dos países están en la Unión Europea. En
 [Terraform del lab](../infra/terraform/environments/lab/main.tf) se selecciona
 Austria East y la zona 2 para la VM y el disco de datos. El disco del sistema y
 el de datos usan `StandardSSD_LRS`. Los datos de los contenedores y los logs de
-despliegue quedarán en el disco de datos al desplegar la aplicación.
+despliegue se guardan en el disco de datos de la aplicación desplegada.
 
 El [estado remoto](../infra/terraform/bootstrap/main.tf) está en Denmark East.
 El contenedor es privado, usa HTTPS con TLS mínimo 1.2 y no permite claves
@@ -316,9 +321,10 @@ SYNKRON_IMAGE_TAG="sha-$(git rev-parse HEAD)" \
 docker compose --env-file tmp/cloud.env -f compose.cloud.yaml config --quiet
 ```
 
-Se usa `--quiet` para no mostrar las variables con las contraseñas. Esto comprueba
-la configuración, pero todavía no descarga ni arranca los contenedores.
-La prueba de Run Command con mi cuenta tampoco comprueba el acceso de Actions.
+Se usa `--quiet` para no mostrar las variables con las contraseñas. Este comando
+solo comprueba la configuración. La descarga y el arranque se han probado después
+desde CD. La prueba inicial de Run Command con mi cuenta era independiente de
+la autenticación de Actions, que ya se ha comprobado en el despliegue.
 
 La [CI #113](https://github.com/jotace-18/Synkron/actions/runs/49848858156), del
 commit `6015506bb00d034093ffd216323b2ceb6d4fbbe2` en `develop`, terminó bien.
@@ -336,21 +342,52 @@ python3 -m unittest discover -s infra/deploy -p 'test_*.py'
 
 Estas pruebas no sustituyen el despliegue completo en Azure.
 
+### Primer despliegue en Azure
+
+El [PR #38](https://github.com/jotace-18/Synkron/pull/38) incorporó los cambios a
+`main`. La versión desplegada corresponde al commit
+`e9132c606c219f5db483fef34bf86f8faff2c441`.
+
+La [CI #116](https://github.com/jotace-18/Synkron/actions/runs/50097037568) terminó
+en verde tras repetir los trabajos que fallaron al publicar en GHCR. Después,
+[CD #2](https://github.com/jotace-18/Synkron/actions/runs/50099464354) terminó
+correctamente con los dos jobs en verde:
+
+- `Auditar infraestructura`: acceso OIDC, estado remoto y plan con `No changes`.
+- `Desplegar y comprobar Synkron`: descarga de imágenes, entrega cifrada,
+  migraciones, arranque y comprobación HTTPS de los cuatro sitios.
+
+Durante los intentos hubo dos problemas más:
+
+- Azure esperaba el sujeto OIDC antiguo, pero GitHub enviaba el formato con los
+  identificadores del propietario y del repositorio. Se corrigió el `subject`
+  del bootstrap y se aplicó el cambio con Terraform.
+- RabbitMQ apareció como `unhealthy` durante el primer arranque. Las siete bases
+  estaban disponibles. Después RabbitMQ quedó `healthy`, con un reinicio registrado,
+  y el siguiente intento completó el despliegue. Los logs consultados mostraban
+  el arranque posterior correcto, pero no la causa del primer reinicio.
+
+Se pudo continuar sin borrar contenedores ni volúmenes. No se ha identificado la
+causa exacta del primer error de publicación en GHCR ni del reinicio de RabbitMQ.
+
+Desde el navegador se han abierto Synkron y Campus sin avisos de certificado,
+se han creado las cuentas de prueba y se ha confirmado que funciona el recorrido
+de conexión de Campus con Synkron. Las pruebas concretas de avisos y de repetición
+sin duplicados se mantienen pendientes de registrar por separado.
+
 ## Qué falta por probar
 
-1. Pasar los cambios a `main` y comprobar la publicación de las 18 imágenes en GHCR.
-2. Comprobar que Actions entra por OIDC, la auditoría devuelve `0` y CD termina bien.
-   Guardar el enlace de ejecución, commit, digests y resultado de la VM.
-3. Abrir las cuatro webs por HTTPS y comprobar los certificados.
-4. Crear cuentas y actividades ficticias, conectar una fuente, sincronizar y
-   revisar calendario, historial y un aviso. Repetir y comprobar que no se duplica.
-5. Desplegar otra versión, comprobar que conserva los datos y medir el corte.
-6. Probar una actualización fallida y comprobar qué ocurre al recuperar la versión anterior.
-7. Repetir de forma controlada la deriva de la regla HTTP del [Hito 3](hito3.md),
+1. Abrir también Sport y Personal desde el navegador y probar sus cuentas.
+2. Completar la prueba de historial, un aviso y una sincronización repetida sin duplicados.
+3. Desplegar otra versión, comprobar que conserva los datos y medir el corte.
+4. Probar una actualización fallida y comprobar qué ocurre al recuperar la versión anterior.
+5. Repetir de forma controlada la deriva de la regla HTTP del [Hito 3](hito3.md),
    después del primer despliegue. Comprobar en una nueva ejecución de CI/CD de
    `main` que Terraform devuelve `2` y no se ejecuta `deploy`.
-8. Corregir la deriva con Terraform, comprobar `No changes` y repetir CD.
-9. Reiniciar la VM y comprobar que siguen los datos de la aplicación.
+6. Corregir la deriva con Terraform, comprobar `No changes` y repetir CD.
+7. Reiniciar la VM y comprobar que siguen los datos de la aplicación.
+8. Recoger las referencias de imágenes y el resultado guardados en la VM para
+   completar las evidencias del despliegue.
 
 Estas pruebas siguen pendientes. Se añadirán sus resultados y enlaces cuando
 se hagan. La corrección de la deriva se hará revisando el plan y aplicándolo

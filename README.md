@@ -23,7 +23,8 @@ el backend remoto del estado se conserva.
 El laboratorio se ha vuelto a aprovisionar para el
 [Hito 4: despliegue continuo y seguridad](docs/hito4.md). La documentación recoge
 el flujo CI/CD implementado, los permisos, la residencia de los datos y las
-evidencias realizadas; el primer despliegue automático desde `main` está pendiente.
+evidencias realizadas. El primer despliegue automático desde `main` ha terminado
+correctamente y se ha probado la conexión académica desde las interfaces.
 
 ## Qué permitirá hacer
 
@@ -217,9 +218,9 @@ El workflow de CI incluye formato, lint, compilación, pruebas unitarias y migra
 
 La incorporación de exámenes está implementada y dispone de una [guía de arranque y comprobación](docs/examenes.md). El 22/11/2026 se confirmó el paso de los dos escenarios de integración con PostgreSQL y se comprobó en los contenedores locales la creación, edición, cancelación y retirada, junto con un recordatorio y una regla de cambio de nota que generaron sus avisos en Synkron.
 
-Quedan por implementar sesiones y eventos académicos generales y las fuentes de deporte y planes sociales. También faltan operaciones de conexiones, almacenamiento de la última prueba, publicación de imágenes en GHCR y cierre del arranque y documentación completos. El cierre funcional de entregas académicas no equivale al cierre de todo el Hito 2.
+Quedan por implementar sesiones y eventos académicos generales y las fuentes de deporte y planes sociales. También faltan operaciones de conexiones, almacenamiento de la última prueba y cierre del arranque y documentación completos. La publicación de imágenes en GHCR ya se ha probado con el primer despliegue en Azure. El cierre funcional de entregas académicas no equivale al cierre de todo el Hito 2.
 
-El objetivo de cierre del Hito 2 es la implementación funcional completa del alcance inicial acordado, con sus componentes integrados, pruebas, contenedores, CI y publicación de imágenes. Una primera sincronización o el mínimo de contenedores son checkpoints intermedios. Las funciones marcadas como posteriores u opcionales en [Requisitos](docs/requisitos.md) mantienen esa distinción. Infraestructura y despliegue corresponden al trabajo posterior; actualmente solo se configura CI.
+El objetivo de cierre del Hito 2 es la implementación funcional completa del alcance inicial acordado, con sus componentes integrados, pruebas, contenedores, CI y publicación de imágenes. Una primera sincronización o el mínimo de contenedores son checkpoints intermedios. Las funciones marcadas como posteriores u opcionales en [Requisitos](docs/requisitos.md) mantienen esa distinción. La infraestructura y el despliegue se documentan en los hitos 3 y 4.
 
 ## Trabajo en el repositorio
 
