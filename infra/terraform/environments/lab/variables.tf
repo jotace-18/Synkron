@@ -22,3 +22,14 @@ variable "admin_cidr" {
     error_message = "Debe indicar una única IPv4 válida con máscara /32."
   }
 }
+
+variable "github_actions_principal_id" {
+  description = "Principal ID de la identidad administrada de GitHub Actions."
+  type        = string
+}
+
+variable "ssh_public_key" {
+  description = "Clave pública SSH; si se omite, utiliza el archivo local existente."
+  type        = string
+  default     = null
+}

@@ -10,6 +10,14 @@ COPY src ./src
 
 RUN npm run build
 
+FROM build AS migrations
+
+COPY migrations ./migrations
+
+USER node
+
+CMD ["npm", "run", "migrate:up"]
+
 
 FROM node:24.22.1-bookworm-slim AS production-dependencies
 

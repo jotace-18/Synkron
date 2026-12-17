@@ -1,0 +1,1061 @@
+
+name: synkron-cloud
+
+services:
+
+  api-db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${API_DB_NAME:?Falta API_DB_NAME}
+      POSTGRES_USER: ${API_DB_ADMIN_USER:?Falta API_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${API_DB_ADMIN_PASSWORD:?Falta API_DB_ADMIN_PASSWORD}
+      API_DB_USER: ${API_DB_USER:?Falta API_DB_USER}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Falta API_DB_PASSWORD}
+    volumes:
+      - api-db-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/api/01-create-app.sql
+        target: /docker-entrypoint-initdb.d/01-create-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - api-data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  sync-db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${SYNC_DB_NAME:?Falta SYNC_DB_NAME}
+      POSTGRES_USER: ${SYNC_DB_ADMIN_USER:?Falta SYNC_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${SYNC_DB_ADMIN_PASSWORD:?Falta SYNC_DB_ADMIN_PASSWORD}
+      SYNC_DB_USER: ${SYNC_DB_USER:?Falta SYNC_DB_USER}
+      SYNC_DB_PASSWORD: ${SYNC_DB_PASSWORD:?Falta SYNC_DB_PASSWORD}
+    volumes:
+      - sync-db-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/sync/01-create-app.sql
+        target: /docker-entrypoint-initdb.d/01-create-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - sync-data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  academic-db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${ACADEMIC_DB_NAME:?Falta ACADEMIC_DB_NAME}
+      POSTGRES_USER: ${ACADEMIC_DB_ADMIN_USER:?Falta ACADEMIC_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${ACADEMIC_DB_ADMIN_PASSWORD:?Falta ACADEMIC_DB_ADMIN_PASSWORD}
+      ACADEMIC_DB_USER: ${ACADEMIC_DB_USER:?Falta ACADEMIC_DB_USER}
+      ACADEMIC_DB_PASSWORD: ${ACADEMIC_DB_PASSWORD:?Falta ACADEMIC_DB_PASSWORD}
+    volumes:
+      - academic-db-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/academic/01-create-app.sql
+        target: /docker-entrypoint-initdb.d/01-create-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - academic-data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  sport-db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${SPORT_DB_NAME:?Falta SPORT_DB_NAME}
+      POSTGRES_USER: ${SPORT_DB_ADMIN_USER:?Falta SPORT_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${SPORT_DB_ADMIN_PASSWORD:?Falta SPORT_DB_ADMIN_PASSWORD}
+      SPORT_DB_USER: ${SPORT_DB_USER:?Falta SPORT_DB_USER}
+      SPORT_DB_PASSWORD: ${SPORT_DB_PASSWORD:?Falta SPORT_DB_PASSWORD}
+    volumes:
+      - sport-db-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/sport/01-create-app.sql
+        target: /docker-entrypoint-initdb.d/01-create-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - sport-data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  personal-db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${PERSONAL_DB_NAME:?Falta PERSONAL_DB_NAME}
+      POSTGRES_USER: ${PERSONAL_DB_ADMIN_USER:?Falta PERSONAL_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${PERSONAL_DB_ADMIN_PASSWORD:?Falta PERSONAL_DB_ADMIN_PASSWORD}
+      PERSONAL_DB_USER: ${PERSONAL_DB_USER:?Falta PERSONAL_DB_USER}
+      PERSONAL_DB_PASSWORD: ${PERSONAL_DB_PASSWORD:?Falta PERSONAL_DB_PASSWORD}
+    volumes:
+      - personal-db-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/personal/01-create-app.sql
+        target: /docker-entrypoint-initdb.d/01-create-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - personal-data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  monitoring-db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${MONITORING_DB_NAME:?Falta MONITORING_DB_NAME}
+      POSTGRES_USER: ${MONITORING_DB_ADMIN_USER:?Falta MONITORING_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${MONITORING_DB_ADMIN_PASSWORD:?Falta MONITORING_DB_ADMIN_PASSWORD}
+      MONITORING_DB_USER: ${MONITORING_DB_USER:?Falta MONITORING_DB_USER}
+      MONITORING_DB_PASSWORD: ${MONITORING_DB_PASSWORD:?Falta MONITORING_DB_PASSWORD}
+    volumes:
+      - monitoring-db-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/monitoring/01-create-app.sql
+        target: /docker-entrypoint-initdb.d/01-create-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - monitoring-data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  automation-db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${AUTOMATION_DB_NAME:?Falta AUTOMATION_DB_NAME}
+      POSTGRES_USER: ${AUTOMATION_DB_ADMIN_USER:?Falta AUTOMATION_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${AUTOMATION_DB_ADMIN_PASSWORD:?Falta AUTOMATION_DB_ADMIN_PASSWORD}
+      AUTOMATION_DB_USER: ${AUTOMATION_DB_USER:?Falta AUTOMATION_DB_USER}
+      AUTOMATION_DB_PASSWORD: ${AUTOMATION_DB_PASSWORD:?Falta AUTOMATION_DB_PASSWORD}
+    volumes:
+      - automation-db-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/automation/01-create-app.sql
+        target: /docker-entrypoint-initdb.d/01-create-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - automation-data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  rabbitmq:
+    image: rabbitmq:4.3.7-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test:
+        - CMD
+        - rabbitmq-diagnostics
+        - -q
+        - check_running
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  api-migrate:
+    image: ghcr.io/jotace-18/synkron-api-migrations:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: 'no'
+    command:
+      - npm
+      - run
+      - migrate:up
+    environment:
+      PGHOST: api-db
+      PGPORT: '5432'
+      PGDATABASE: ${API_DB_NAME:?Falta API_DB_NAME}
+      PGUSER: ${API_DB_USER:?Falta API_DB_USER}
+      PGPASSWORD: ${API_DB_PASSWORD:?Falta API_DB_PASSWORD}
+    networks:
+      - api-data
+    depends_on:
+      api-db:
+        condition: service_healthy
+
+  sync-migrate:
+    image: ghcr.io/jotace-18/synkron-sync-migrations:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: 'no'
+    command:
+      - npm
+      - run
+      - migrate:up
+    environment:
+      PGHOST: sync-db
+      PGPORT: '5432'
+      PGDATABASE: ${SYNC_DB_NAME:?Falta SYNC_DB_NAME}
+      PGUSER: ${SYNC_DB_USER:?Falta SYNC_DB_USER}
+      PGPASSWORD: ${SYNC_DB_PASSWORD:?Falta SYNC_DB_PASSWORD}
+    networks:
+      - sync-data
+    depends_on:
+      sync-db:
+        condition: service_healthy
+
+  academic-migrate:
+    image: ghcr.io/jotace-18/synkron-academic-migrations:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: 'no'
+    command:
+      - npm
+      - run
+      - migrate:up
+    environment:
+      PGHOST: academic-db
+      PGPORT: '5432'
+      PGDATABASE: ${ACADEMIC_DB_NAME:?Falta ACADEMIC_DB_NAME}
+      PGUSER: ${ACADEMIC_DB_USER:?Falta ACADEMIC_DB_USER}
+      PGPASSWORD: ${ACADEMIC_DB_PASSWORD:?Falta ACADEMIC_DB_PASSWORD}
+    networks:
+      - academic-data
+    depends_on:
+      academic-db:
+        condition: service_healthy
+
+  sport-migrate:
+    image: ghcr.io/jotace-18/synkron-sport-migrations:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: 'no'
+    command:
+      - npm
+      - run
+      - migrate:up
+    environment:
+      PGHOST: sport-db
+      PGPORT: '5432'
+      PGDATABASE: ${SPORT_DB_NAME:?Falta SPORT_DB_NAME}
+      PGUSER: ${SPORT_DB_USER:?Falta SPORT_DB_USER}
+      PGPASSWORD: ${SPORT_DB_PASSWORD:?Falta SPORT_DB_PASSWORD}
+    networks:
+      - sport-data
+    depends_on:
+      sport-db:
+        condition: service_healthy
+
+  personal-migrate:
+    image: ghcr.io/jotace-18/synkron-personal-migrations:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: 'no'
+    command:
+      - npm
+      - run
+      - migrate:up
+    environment:
+      PGHOST: personal-db
+      PGPORT: '5432'
+      PGDATABASE: ${PERSONAL_DB_NAME:?Falta PERSONAL_DB_NAME}
+      PGUSER: ${PERSONAL_DB_USER:?Falta PERSONAL_DB_USER}
+      PGPASSWORD: ${PERSONAL_DB_PASSWORD:?Falta PERSONAL_DB_PASSWORD}
+    networks:
+      - personal-data
+    depends_on:
+      personal-db:
+        condition: service_healthy
+
+  monitoring-migrate:
+    image: ghcr.io/jotace-18/synkron-monitoring-migrations:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: 'no'
+    command:
+      - npm
+      - run
+      - migrate:up
+    environment:
+      PGHOST: monitoring-db
+      PGPORT: '5432'
+      PGDATABASE: ${MONITORING_DB_NAME:?Falta MONITORING_DB_NAME}
+      PGUSER: ${MONITORING_DB_USER:?Falta MONITORING_DB_USER}
+      PGPASSWORD: ${MONITORING_DB_PASSWORD:?Falta MONITORING_DB_PASSWORD}
+    networks:
+      - monitoring-data
+    depends_on:
+      monitoring-db:
+        condition: service_healthy
+
+  automation-migrate:
+    image: ghcr.io/jotace-18/synkron-automation-migrations:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: 'no'
+    command:
+      - npm
+      - run
+      - migrate:up
+    environment:
+      PGHOST: automation-db
+      PGPORT: '5432'
+      PGDATABASE: ${AUTOMATION_DB_NAME:?Falta AUTOMATION_DB_NAME}
+      PGUSER: ${AUTOMATION_DB_USER:?Falta AUTOMATION_DB_USER}
+      PGPASSWORD: ${AUTOMATION_DB_PASSWORD:?Falta AUTOMATION_DB_PASSWORD}
+    networks:
+      - automation-data
+    depends_on:
+      automation-db:
+        condition: service_healthy
+
+  monitoring-setup:
+    image: ghcr.io/jotace-18/synkron-monitoring:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    command:
+      - npm
+      - run
+      - rabbitmq:setup
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: 'no'
+    stop_grace_period: 30s
+
+  api:
+    image: ghcr.io/jotace-18/synkron-api:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    networks:
+      - default
+      - api-data
+    init: true
+    environment:
+      PGHOST: api-db
+      PGPORT: '5432'
+      PGDATABASE: ${API_DB_NAME:?Falta API_DB_NAME}
+      PGUSER: ${API_DB_USER:?Falta API_DB_USER}
+      PGPASSWORD: ${API_DB_PASSWORD:?Falta API_DB_PASSWORD}
+      APP_ORIGIN: https://${SYNKRON_HOST:-synkron-jotace.duckdns.org}
+      CSRF_SECRET: ${CSRF_SECRET:?Falta CSRF_SECRET}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-__Host-synkron_session}
+      SESSION_IDLE_TTL_MINUTES: ${SESSION_IDLE_TTL_MINUTES:-30}
+      SESSION_ABSOLUTE_TTL_HOURS: ${SESSION_ABSOLUTE_TTL_HOURS:-12}
+      AUTH_LOGIN_MAX_ATTEMPTS_PER_ACCOUNT: ${AUTH_LOGIN_MAX_ATTEMPTS_PER_ACCOUNT:-5}
+      AUTH_LOGIN_MAX_ATTEMPTS_PER_IP: ${AUTH_LOGIN_MAX_ATTEMPTS_PER_IP:-30}
+      AUTH_LOGIN_WINDOW_MINUTES: ${AUTH_LOGIN_WINDOW_MINUTES:-15}
+      SYNC_AUTH_SERVICE_TOKEN: ${SYNC_AUTH_SERVICE_TOKEN:?Falta SYNC_AUTH_SERVICE_TOKEN}
+    depends_on:
+      api-db:
+        condition: service_healthy
+      api-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:3000/healthz'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  sync:
+    image: ghcr.io/jotace-18/synkron-sync:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    networks:
+      - default
+      - sync-data
+    environment:
+      PGHOST: sync-db
+      PGPORT: '5432'
+      PGDATABASE: ${SYNC_DB_NAME:?Falta SYNC_DB_NAME}
+      PGUSER: ${SYNC_DB_USER:?Falta SYNC_DB_USER}
+      PGPASSWORD: ${SYNC_DB_PASSWORD:?Falta SYNC_DB_PASSWORD}
+      SYNC_AUTH_SERVICE_TOKEN: ${SYNC_AUTH_SERVICE_TOKEN:?Falta SYNC_AUTH_SERVICE_TOKEN}
+      AUTOMATION_SYNC_SERVICE_TOKEN: ${AUTOMATION_SYNC_SERVICE_TOKEN:?Falta AUTOMATION_SYNC_SERVICE_TOKEN}
+      AUTH_API_INTERNAL_URL: http://api:3003
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-__Host-synkron_session}
+      SYNC_CREDENTIALS_KEY: ${SYNC_CREDENTIALS_KEY:?Falta SYNC_CREDENTIALS_KEY}
+      SYNC_ALLOWED_CONNECTION_ORIGINS: ${SYNC_ALLOWED_CONNECTION_ORIGINS:-http://academic:3000,http://sport:3000,http://personal:3000}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+    depends_on:
+      sync-db:
+        condition: service_healthy
+      sync-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:3000/healthz'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  academic:
+    image: ghcr.io/jotace-18/synkron-academic:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:3000/healthz'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - default
+      - academic-data
+    environment:
+      CSRF_SECRET: ${CSRF_SECRET:?Falta CSRF_SECRET}
+      SOURCE_COOKIE_SECURE: 'true'
+      SOURCE_APP_ORIGINS: https://${CAMPUS_HOST:-campus-jotace.duckdns.org},https://${SYNKRON_HOST:-synkron-jotace.duckdns.org}
+      PGHOST: academic-db
+      PGPORT: '5432'
+      PGDATABASE: ${ACADEMIC_DB_NAME:?Falta ACADEMIC_DB_NAME}
+      PGUSER: ${ACADEMIC_DB_USER:?Falta ACADEMIC_DB_USER}
+      PGPASSWORD: ${ACADEMIC_DB_PASSWORD:?Falta ACADEMIC_DB_PASSWORD}
+    depends_on:
+      academic-db:
+        condition: service_healthy
+      academic-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  sport:
+    image: ghcr.io/jotace-18/synkron-sport:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:3000/healthz'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - default
+      - sport-data
+    environment:
+      CSRF_SECRET: ${CSRF_SECRET:?Falta CSRF_SECRET}
+      SOURCE_COOKIE_SECURE: 'true'
+      SOURCE_APP_ORIGINS: https://${SPORT_HOST:-sport-jotace.duckdns.org},https://${SYNKRON_HOST:-synkron-jotace.duckdns.org}
+      PGHOST: sport-db
+      PGPORT: '5432'
+      PGDATABASE: ${SPORT_DB_NAME:?Falta SPORT_DB_NAME}
+      PGUSER: ${SPORT_DB_USER:?Falta SPORT_DB_USER}
+      PGPASSWORD: ${SPORT_DB_PASSWORD:?Falta SPORT_DB_PASSWORD}
+    depends_on:
+      sport-db:
+        condition: service_healthy
+      sport-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  personal:
+    image: ghcr.io/jotace-18/synkron-personal:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:3000/healthz'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - default
+      - personal-data
+    environment:
+      CSRF_SECRET: ${CSRF_SECRET:?Falta CSRF_SECRET}
+      SOURCE_COOKIE_SECURE: 'true'
+      SOURCE_APP_ORIGINS: https://${PERSONAL_HOST:-personal-jotace.duckdns.org},https://${SYNKRON_HOST:-synkron-jotace.duckdns.org}
+      PGHOST: personal-db
+      PGPORT: '5432'
+      PGDATABASE: ${PERSONAL_DB_NAME:?Falta PERSONAL_DB_NAME}
+      PGUSER: ${PERSONAL_DB_USER:?Falta PERSONAL_DB_USER}
+      PGPASSWORD: ${PERSONAL_DB_PASSWORD:?Falta PERSONAL_DB_PASSWORD}
+    depends_on:
+      personal-db:
+        condition: service_healthy
+      personal-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  monitoring:
+    image: ghcr.io/jotace-18/synkron-monitoring:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    environment:
+      PGHOST: monitoring-db
+      PGPORT: '5432'
+      PGDATABASE: ${MONITORING_DB_NAME:?Falta MONITORING_DB_NAME}
+      PGUSER: ${MONITORING_DB_USER:?Falta MONITORING_DB_USER}
+      PGPASSWORD: ${MONITORING_DB_PASSWORD:?Falta MONITORING_DB_PASSWORD}
+      AUTH_API_INTERNAL_URL: http://api:3003
+      SYNC_AUTH_SERVICE_TOKEN: ${SYNC_AUTH_SERVICE_TOKEN:?Falta SYNC_AUTH_SERVICE_TOKEN}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-__Host-synkron_session}
+      AUTOMATION_MONITORING_SERVICE_TOKEN: ${AUTOMATION_MONITORING_SERVICE_TOKEN:?Falta AUTOMATION_MONITORING_SERVICE_TOKEN}
+    networks:
+      - default
+      - monitoring-data
+    depends_on:
+      monitoring-db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      monitoring-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:3000/'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  automation:
+    image: ghcr.io/jotace-18/synkron-automation:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    environment:
+      PGHOST: automation-db
+      PGPORT: '5432'
+      PGDATABASE: ${AUTOMATION_DB_NAME:?Falta AUTOMATION_DB_NAME}
+      PGUSER: ${AUTOMATION_DB_USER:?Falta AUTOMATION_DB_USER}
+      PGPASSWORD: ${AUTOMATION_DB_PASSWORD:?Falta AUTOMATION_DB_PASSWORD}
+      AUTH_API_INTERNAL_URL: http://api:3003
+      SYNC_AUTH_SERVICE_TOKEN: ${SYNC_AUTH_SERVICE_TOKEN:?Falta SYNC_AUTH_SERVICE_TOKEN}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-__Host-synkron_session}
+      SYNC_INTERNAL_URL: http://sync:3000
+      AUTOMATION_SYNC_SERVICE_TOKEN: ${AUTOMATION_SYNC_SERVICE_TOKEN:?Falta AUTOMATION_SYNC_SERVICE_TOKEN}
+    networks:
+      - default
+      - automation-data
+    depends_on:
+      automation-db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      sync:
+        condition: service_healthy
+      automation-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(''http://127.0.0.1:3000/'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  sync-publisher:
+    image: ghcr.io/jotace-18/synkron-sync:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    command:
+      - node
+      - dist/messaging/publisher-process.js
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - default
+      - sync-data
+    environment:
+      PGHOST: sync-db
+      PGPORT: '5432'
+      PGDATABASE: ${SYNC_DB_NAME:?Falta SYNC_DB_NAME}
+      PGUSER: ${SYNC_DB_USER:?Falta SYNC_DB_USER}
+      PGPASSWORD: ${SYNC_DB_PASSWORD:?Falta SYNC_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+    depends_on:
+      sync-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      sync-migrate:
+        condition: service_completed_successfully
+
+  sync-event-publisher:
+    image: ghcr.io/jotace-18/synkron-sync:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    command:
+      - node
+      - dist/messaging/event-publisher-process.js
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - default
+      - sync-data
+    environment:
+      PGHOST: sync-db
+      PGPORT: '5432'
+      PGDATABASE: ${SYNC_DB_NAME:?Falta SYNC_DB_NAME}
+      PGUSER: ${SYNC_DB_USER:?Falta SYNC_DB_USER}
+      PGPASSWORD: ${SYNC_DB_PASSWORD:?Falta SYNC_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+    depends_on:
+      sync-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      sync-migrate:
+        condition: service_completed_successfully
+
+  sync-worker:
+    image: ghcr.io/jotace-18/synkron-sync:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    command:
+      - node
+      - dist/messaging/worker-process.js
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - default
+      - sync-data
+    environment:
+      PGHOST: sync-db
+      PGPORT: '5432'
+      PGDATABASE: ${SYNC_DB_NAME:?Falta SYNC_DB_NAME}
+      PGUSER: ${SYNC_DB_USER:?Falta SYNC_DB_USER}
+      PGPASSWORD: ${SYNC_DB_PASSWORD:?Falta SYNC_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+      SYNC_CREDENTIALS_KEY: ${SYNC_CREDENTIALS_KEY:?Falta SYNC_CREDENTIALS_KEY}
+      SYNC_ALLOWED_CONNECTION_ORIGINS: ${SYNC_ALLOWED_CONNECTION_ORIGINS:-http://academic:3000,http://sport:3000,http://personal:3000}
+    depends_on:
+      sync-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      sync-migrate:
+        condition: service_completed_successfully
+
+  monitoring-consumer:
+    image: ghcr.io/jotace-18/synkron-monitoring:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: unless-stopped
+    command:
+      - npm
+      - run
+      - rabbitmq:consumer
+    environment:
+      PGHOST: monitoring-db
+      PGPORT: '5432'
+      PGDATABASE: ${MONITORING_DB_NAME:?Falta MONITORING_DB_NAME}
+      PGUSER: ${MONITORING_DB_USER:?Falta MONITORING_DB_USER}
+      PGPASSWORD: ${MONITORING_DB_PASSWORD:?Falta MONITORING_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+    networks:
+      - default
+      - monitoring-data
+    depends_on:
+      monitoring-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      monitoring-migrate:
+        condition: service_completed_successfully
+      monitoring-setup:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+  automation-scheduler:
+    image: ghcr.io/jotace-18/synkron-automation:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: unless-stopped
+    command:
+      - npm
+      - run
+      - scheduler
+    environment:
+      PGHOST: automation-db
+      PGPORT: '5432'
+      PGDATABASE: ${AUTOMATION_DB_NAME:?Falta AUTOMATION_DB_NAME}
+      PGUSER: ${AUTOMATION_DB_USER:?Falta AUTOMATION_DB_USER}
+      PGPASSWORD: ${AUTOMATION_DB_PASSWORD:?Falta AUTOMATION_DB_PASSWORD}
+      SYNC_INTERNAL_URL: http://sync:3000
+      AUTOMATION_SYNC_SERVICE_TOKEN: ${AUTOMATION_SYNC_SERVICE_TOKEN:?Falta AUTOMATION_SYNC_SERVICE_TOKEN}
+    networks:
+      - default
+      - automation-data
+    depends_on:
+      automation-db:
+        condition: service_healthy
+      sync:
+        condition: service_healthy
+      automation-migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+  automation-consumer:
+    image: ghcr.io/jotace-18/synkron-automation:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: unless-stopped
+    command:
+      - npm
+      - run
+      - rabbitmq:consumer
+    environment:
+      PGHOST: automation-db
+      PGPORT: '5432'
+      PGDATABASE: ${AUTOMATION_DB_NAME:?Falta AUTOMATION_DB_NAME}
+      PGUSER: ${AUTOMATION_DB_USER:?Falta AUTOMATION_DB_USER}
+      PGPASSWORD: ${AUTOMATION_DB_PASSWORD:?Falta AUTOMATION_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: ${RABBITMQ_USER:?Falta RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Falta RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?Falta RABBITMQ_VHOST}
+    networks:
+      - default
+      - automation-data
+    depends_on:
+      automation-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      automation-migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+  automation-notifications:
+    image: ghcr.io/jotace-18/synkron-automation:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: unless-stopped
+    command:
+      - npm
+      - run
+      - notifications:deliver
+    environment:
+      PGHOST: automation-db
+      PGPORT: '5432'
+      PGDATABASE: ${AUTOMATION_DB_NAME:?Falta AUTOMATION_DB_NAME}
+      PGUSER: ${AUTOMATION_DB_USER:?Falta AUTOMATION_DB_USER}
+      PGPASSWORD: ${AUTOMATION_DB_PASSWORD:?Falta AUTOMATION_DB_PASSWORD}
+      MONITORING_INTERNAL_URL: http://monitoring:3000
+      AUTOMATION_MONITORING_SERVICE_TOKEN: ${AUTOMATION_MONITORING_SERVICE_TOKEN:?Falta AUTOMATION_MONITORING_SERVICE_TOKEN}
+    networks:
+      - default
+      - automation-data
+    depends_on:
+      automation-db:
+        condition: service_healthy
+      monitoring:
+        condition: service_healthy
+      automation-migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+  automation-reminders:
+    image: ghcr.io/jotace-18/synkron-automation:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    restart: unless-stopped
+    command:
+      - npm
+      - run
+      - reminders
+    environment:
+      PGHOST: automation-db
+      PGPORT: '5432'
+      PGDATABASE: ${AUTOMATION_DB_NAME:?Falta AUTOMATION_DB_NAME}
+      PGUSER: ${AUTOMATION_DB_USER:?Falta AUTOMATION_DB_USER}
+      PGPASSWORD: ${AUTOMATION_DB_PASSWORD:?Falta AUTOMATION_DB_PASSWORD}
+      SYNC_INTERNAL_URL: http://sync:3000
+      AUTOMATION_SYNC_SERVICE_TOKEN: ${AUTOMATION_SYNC_SERVICE_TOKEN:?Falta AUTOMATION_SYNC_SERVICE_TOKEN}
+      MONITORING_INTERNAL_URL: http://monitoring:3000
+      AUTOMATION_MONITORING_SERVICE_TOKEN: ${AUTOMATION_MONITORING_SERVICE_TOKEN:?Falta AUTOMATION_MONITORING_SERVICE_TOKEN}
+    networks:
+      - default
+      - automation-data
+    depends_on:
+      automation-db:
+        condition: service_healthy
+      sync:
+        condition: service_healthy
+      monitoring:
+        condition: service_healthy
+      automation-migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+  web:
+    image: ghcr.io/jotace-18/synkron-web:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  academic-web:
+    image: ghcr.io/jotace-18/synkron-academic-web:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    depends_on:
+      academic:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  sport-web:
+    image: ghcr.io/jotace-18/synkron-sport-web:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    depends_on:
+      sport:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  personal-web:
+    image: ghcr.io/jotace-18/synkron-personal-web:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
+    init: true
+    depends_on:
+      personal:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  gateway:
+    image: caddy:2.11.9-alpine
+    user: 1000:1000
+    init: true
+    volumes:
+      - type: bind
+        source: ./infra/gateway/Caddyfile.cloud
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+      - gateway-data:/data
+      - gateway-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      academic-web:
+        condition: service_healthy
+      sport-web:
+        condition: service_healthy
+      personal-web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      sync:
+        condition: service_healthy
+      monitoring:
+        condition: service_healthy
+      automation:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --show-error
+        - http://127.0.0.1:8081/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - 80:8080
+      - 443:8443
+    environment:
+      SYNKRON_HOST: ${SYNKRON_HOST:-synkron-jotace.duckdns.org}
+      CAMPUS_HOST: ${CAMPUS_HOST:-campus-jotace.duckdns.org}
+      SPORT_HOST: ${SPORT_HOST:-sport-jotace.duckdns.org}
+      PERSONAL_HOST: ${PERSONAL_HOST:-personal-jotace.duckdns.org}
+
+volumes:
+
+  sync-db-data:
+  api-db-data:
+
+  academic-db-data:
+  sport-db-data:
+
+  personal-db-data:
+  rabbitmq-data:
+
+  gateway-data:
+  gateway-config:
+
+  monitoring-db-data:
+  automation-db-data:
+
+networks:
+
+  default:
+  sync-data:
+    internal: true
+
+  api-data:
+    internal: true
+
+  academic-data:
+    internal: true
+
+  sport-data:
+    internal: true
+
+  personal-data:
+    internal: true
+
+  monitoring-data:
+    internal: true
+
+  automation-data:
+    internal: true

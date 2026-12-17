@@ -20,6 +20,11 @@ La [infraestructura de Azure y el experimento de reconciliación](docs/hito3.md)
 se preparan con Terraform. El laboratorio fue desplegado, verificado y destruido;
 el backend remoto del estado se conserva.
 
+El laboratorio se ha vuelto a aprovisionar para el
+[Hito 4: despliegue continuo y seguridad](docs/hito4.md). La documentación recoge
+el flujo CI/CD implementado, los permisos, la residencia de los datos y las
+evidencias realizadas; el primer despliegue automático desde `main` está pendiente.
+
 ## Qué permitirá hacer
 
 - Conectar fuentes académicas, deportivas y de planes sociales y elegir qué actividades incorporar.

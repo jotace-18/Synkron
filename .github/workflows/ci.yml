@@ -568,6 +568,32 @@ jobs:
           caddy:2.11.9-alpine
           caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
+      - name: Validar configuración HTTPS cloud
+        run: >-
+          docker run --rm --user 1000:1000
+          --env SYNKRON_HOST=synkron-jotace.duckdns.org
+          --env CAMPUS_HOST=campus-jotace.duckdns.org
+          --env SPORT_HOST=sport-jotace.duckdns.org
+          --env PERSONAL_HOST=personal-jotace.duckdns.org
+          --volume "$PWD/infra/gateway/Caddyfile.cloud:/etc/caddy/Caddyfile:ro"
+          caddy:2.11.9-alpine
+          caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  deployment:
+    name: Comprobar automatización de despliegue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Comprobar entrega y controles de despliegue sin servicios externos
+        run: python3 -m unittest discover -s infra/deploy -p 'test_*.py' -v
+
+      - name: Validar Compose cloud con configuración ficticia
+        run: python3 infra/deploy/cd.py validate
+
   docker:
     name: Comprobar imagen de ${{ matrix.service }}
     needs:
@@ -583,9 +609,14 @@ jobs:
         web,
         gateway,
         supporting-services,
+        deployment,
       ]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: write
 
     strategy:
       fail-fast: false
@@ -613,6 +644,27 @@ jobs:
             context: apps/automation
           - service: monitoring
             context: apps/monitoring
+          - service: api-migrations
+            context: apps/api
+            target: migrations
+          - service: sync-migrations
+            context: apps/sync
+            target: migrations
+          - service: academic-migrations
+            context: apps/academic
+            target: migrations
+          - service: sport-migrations
+            context: apps/sport
+            target: migrations
+          - service: personal-migrations
+            context: apps/personal
+            target: migrations
+          - service: automation-migrations
+            context: apps/automation
+            target: migrations
+          - service: monitoring-migrations
+            context: apps/monitoring
+            target: migrations
 
     steps:
       - name: Descargar el código
@@ -624,7 +676,18 @@ jobs:
           dockerfile: ${{ matrix.context }}/Dockerfile
 
       - name: Construir imagen
-        run: docker build -t synkron-${{ matrix.service }}:ci ${{ matrix.context }}
+        run: >-
+          docker build
+          --target ${{ matrix.target || 'runtime' }}
+          -t synkron-${{ matrix.service }}:ci
+          ${{ matrix.context }}
+
+      - name: Comprobar herramienta de migraciones
+        if: matrix.target == 'migrations'
+        run: >-
+          docker run --rm
+          synkron-${{ matrix.service }}:ci
+          ./node_modules/.bin/node-pg-migrate --version
 
       - name: Validar configuración de Campus
         if: matrix.service == 'academic-web'
@@ -643,3 +706,20 @@ jobs:
         run: >-
           docker run --rm
           synkron-personal-web:ci nginx -t
+
+      - name: Autenticarse en GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Etiquetar y publicar imagen en GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          LOCAL_IMAGE: synkron-${{ matrix.service }}:ci
+          GHCR_IMAGE: ghcr.io/jotace-18/synkron-${{ matrix.service }}:sha-${{ github.sha }}
+        run: |
+          docker tag "$LOCAL_IMAGE" "$GHCR_IMAGE"
+          docker push "$GHCR_IMAGE"
