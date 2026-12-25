@@ -23,8 +23,10 @@ el backend remoto del estado se conserva.
 El laboratorio se ha vuelto a aprovisionar para el
 [Hito 4: despliegue continuo y seguridad](docs/hito4.md). La documentación recoge
 el flujo CI/CD implementado, los permisos, la residencia de los datos y las
-evidencias realizadas. El primer despliegue automático desde `main` ha terminado
-correctamente y se ha probado la conexión académica desde las interfaces.
+evidencias realizadas. Se han probado el despliegue automático, una segunda
+actualización y el bloqueo por deriva, seguido de la corrección con Terraform
+y un nuevo despliegue correcto. También se ha probado la conexión académica
+desde las interfaces.
 
 ## Qué permitirá hacer
 
