@@ -1,0 +1,13 @@
+# Prueba de deriva — 25/12/2026
+# Fuente: https://github.com/jotace-18/Synkron/actions/runs/51830485194
+# Fragmento del log de Auditar infraestructura (job 160237922944).
+# Se han quitado los códigos de color; se conservan las líneas del log.
+
+2026-12-25T18:38:48.1419727Z   # module.network.azurerm_network_security_rule.web["http"] will be updated in-place
+2026-12-25T18:38:48.1422637Z       ~ priority                                   = 105 -> 100
+2026-12-25T18:38:48.1423412Z Plan: 0 to add, 1 to change, 0 to destroy.
+2026-12-25T18:38:50.0616835Z ##[error]Terraform detecta diferencias. Despliegue bloqueado.
+
+# Resultado consultado en GitHub Actions:
+# Auditar infraestructura: failure
+# Desplegar y comprobar Synkron: skipped
