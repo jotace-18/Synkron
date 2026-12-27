@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { ConsoleLogger, Logger } from '@nestjs/common';
 import { connectRabbitmq } from './rabbitmq-connection';
 import { declareSyncRunQueue } from './sync-run-queue';
 import { SYNC_RUN_QUEUE } from './sync-run-message';
@@ -11,7 +11,7 @@ import {
   SYNC_EVENT_INSPECTION_QUEUE,
 } from './sync-event-queue';
 
-const logger = new Logger('RabbitMQSetup');
+const logger = new ConsoleLogger('SyncRabbitMQSetup', { json: true });
 
 export async function setupRabbitmq(): Promise<void> {
   const connection = await connectRabbitmq();
@@ -24,19 +24,21 @@ export async function setupRabbitmq(): Promise<void> {
     });
 
     await declareSyncRunQueue(channel);
-    console.log(`Cola disponible: ${SYNC_RUN_QUEUE}`);
+    logger.log(`Cola disponible: ${SYNC_RUN_QUEUE}`);
     await declareSyncEventExchange(channel);
-    console.log(`Exchange disponible: ${SYNC_EVENT_EXCHANGE}`);
+    logger.log(`Exchange disponible: ${SYNC_EVENT_EXCHANGE}`);
     await declareSyncEventInspectionQueue(channel);
-    console.log(`Cola disponible: ${SYNC_EVENT_INSPECTION_QUEUE}`);
+    logger.log(`Cola disponible: ${SYNC_EVENT_INSPECTION_QUEUE}`);
   } finally {
     await connection.close();
   }
 }
 
 if (require.main === module) {
+  Logger.overrideLogger(logger);
+
   void setupRabbitmq().catch(() => {
-    console.error('No se pudo preparar RabbitMQ');
+    logger.error('No se pudo preparar RabbitMQ');
     process.exitCode = 1;
   });
 }

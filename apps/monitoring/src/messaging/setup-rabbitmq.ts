@@ -1,8 +1,11 @@
+import { ConsoleLogger, Logger } from '@nestjs/common';
 import { connectRabbitmq } from './rabbitmq-connection';
 import {
   declareMonitoringEventQueue,
   MONITORING_EVENT_QUEUE,
 } from './monitoring-event-queue';
+
+const logger = new ConsoleLogger('MonitoringRabbitMQSetup', { json: true });
 
 export async function setupRabbitmq(): Promise<void> {
   const connection = await connectRabbitmq();
@@ -11,19 +14,21 @@ export async function setupRabbitmq(): Promise<void> {
     const channel = await connection.createChannel();
 
     channel.on('error', () => {
-      console.error('Error en el canal de preparación de Monitoring');
+      logger.error('Error en el canal de preparación de Monitoring');
     });
 
     await declareMonitoringEventQueue(channel);
-    console.log(`Cola disponible: ${MONITORING_EVENT_QUEUE}`);
+    logger.log(`Cola disponible: ${MONITORING_EVENT_QUEUE}`);
   } finally {
     await connection.close();
   }
 }
 
 if (require.main === module) {
+  Logger.overrideLogger(logger);
+
   void setupRabbitmq().catch(() => {
-    console.error('No se pudo preparar RabbitMQ para Monitoring');
+    logger.error('No se pudo preparar RabbitMQ para Monitoring');
     process.exitCode = 1;
   });
 }

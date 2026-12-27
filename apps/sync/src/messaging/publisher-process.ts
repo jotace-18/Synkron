@@ -1,7 +1,10 @@
+import { ConsoleLogger, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { RunJobsService } from './run-jobs.service';
 import { runPublisherLoop } from './publisher-loop';
 import { openRunPublisher, publishRunMessage } from './run-publisher';
+
+const logger = new ConsoleLogger('SyncRunPublisher', { json: true });
 
 export async function runPublisherProcess(signal: AbortSignal): Promise<void> {
   const database = new DatabaseService();
@@ -12,7 +15,7 @@ export async function runPublisherProcess(signal: AbortSignal): Promise<void> {
     try {
       const jobs = new RunJobsService(database);
 
-      console.log('Publicador de ejecuciones activo');
+      logger.log('Publicador de ejecuciones activo');
 
       await runPublisherLoop(
         () =>
@@ -28,6 +31,8 @@ export async function runPublisherProcess(signal: AbortSignal): Promise<void> {
 }
 
 if (require.main === module) {
+  Logger.overrideLogger(logger);
+
   const controller = new AbortController();
   const stop = () => controller.abort();
 
@@ -36,7 +41,7 @@ if (require.main === module) {
 
   void runPublisherProcess(controller.signal)
     .catch(() => {
-      console.error('El publicador de ejecuciones se ha detenido por un error');
+      logger.error('El publicador de ejecuciones se ha detenido por un error');
       process.exitCode = 1;
     })
     .finally(() => {

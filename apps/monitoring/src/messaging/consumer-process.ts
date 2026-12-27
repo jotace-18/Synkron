@@ -1,4 +1,4 @@
-import type { INestApplicationContext } from '@nestjs/common';
+import { ConsoleLogger, type INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { ChannelModel } from 'amqplib';
 import { DatabaseService } from '../database/database.service';
@@ -6,6 +6,7 @@ import { EventsModule } from '../events/events.module';
 import { EventsService } from '../events/events.service';
 import { startMonitoringConsumer } from './monitoring-consumer';
 import { connectRabbitmq } from './rabbitmq-connection';
+const logger = new ConsoleLogger('MonitoringConsumer', { json: true });
 
 let app: INestApplicationContext | undefined;
 let connection: ChannelModel | undefined;
@@ -33,7 +34,7 @@ async function stop(failed: boolean): Promise<void> {
 
 function requestStop(failed: boolean): void {
   void stop(failed).catch(() => {
-    console.error('No se pudo cerrar Monitoring correctamente');
+    logger.error('No se pudo cerrar Monitoring correctamente');
     process.exitCode = 1;
   });
 }
@@ -43,13 +44,13 @@ function onFailure(): void {
     return;
   }
 
-  console.error('El consumidor de Monitoring se ha detenido por un error');
+  logger.error('El consumidor de Monitoring se ha detenido por un error');
   requestStop(true);
 }
 
 async function main(): Promise<void> {
   app = await NestFactory.createApplicationContext(EventsModule, {
-    logger: false,
+    logger,
     abortOnError: false,
   });
 
@@ -70,7 +71,7 @@ async function main(): Promise<void> {
   await startMonitoringConsumer(channel, app.get(EventsService), onFailure);
 
   if (!stopping) {
-    console.log('Consumidor de Monitoring activo');
+    logger.log('Consumidor de Monitoring activo');
   }
 }
 

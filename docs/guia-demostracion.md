@@ -120,7 +120,7 @@ de npm. Si termina con un error, no continúes hasta resolverlo.
 ```bash
 docker compose build
 
-docker compose run --rm --no-deps sync npm run rabbitmq:setup
+docker compose run --rm --no-deps sync node dist/messaging/setup-rabbitmq.js
 docker compose run --rm --no-deps monitoring-setup
 
 docker compose up -d --wait api sync academic sport personal monitoring automation \

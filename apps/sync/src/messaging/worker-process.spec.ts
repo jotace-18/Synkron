@@ -1,4 +1,4 @@
-import type { INestApplicationContext } from '@nestjs/common';
+import { ConsoleLogger, type INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { EventEmitter } from 'node:events';
 import { setImmediate as nextTurn } from 'node:timers/promises';
@@ -145,7 +145,9 @@ describe('Worker process lifecycle', () => {
     factory = jest
       .spyOn(NestFactory, 'createApplicationContext')
       .mockResolvedValue(app);
-    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    log = jest
+      .spyOn(ConsoleLogger.prototype, 'log')
+      .mockImplementation(() => {});
   });
 
   afterEach(() => {

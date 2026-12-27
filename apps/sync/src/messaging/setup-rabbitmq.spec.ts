@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { ConsoleLogger } from '@nestjs/common';
 import { EventEmitter } from 'node:events';
 import type { Channel, ChannelModel, Options, Replies } from 'amqplib';
 import { connectRabbitmq } from './rabbitmq-connection';
@@ -49,9 +49,11 @@ describe('RabbitMQ topology setup', () => {
       .mockResolvedValue({ exchange: SYNC_EVENT_EXCHANGE });
     bindQueue.mockReset().mockResolvedValue({});
     close.mockReset().mockResolvedValue(undefined);
-    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    log = jest
+      .spyOn(ConsoleLogger.prototype, 'log')
+      .mockImplementation(() => {});
     logError = jest
-      .spyOn(Logger.prototype, 'error')
+      .spyOn(ConsoleLogger.prototype, 'error')
       .mockImplementation(() => {});
   });
 

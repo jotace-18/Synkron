@@ -1,3 +1,4 @@
+import { ConsoleLogger } from '@nestjs/common';
 import { once } from 'node:events';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
@@ -10,9 +11,11 @@ import {
   registerRunConsumer,
 } from './run-worker';
 
+const logger = new ConsoleLogger('SyncWorker', { json: true });
+
 export async function runWorkerProcess(signal: AbortSignal): Promise<void> {
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: false,
+    logger,
     abortOnError: false,
   });
 
@@ -57,7 +60,7 @@ export async function runWorkerProcess(signal: AbortSignal): Promise<void> {
         fail,
       );
 
-      console.log('Worker de ejecuciones activo');
+      logger.log('Worker de ejecuciones activo');
 
       try {
         if (!stop.aborted) {
@@ -93,7 +96,7 @@ if (require.main === module) {
     controller.signal,
   )
     .catch(() => {
-      console.error('El worker de ejecuciones se ha detenido por un error');
+      logger.error('El worker de ejecuciones se ha detenido por un error');
       process.exitCode = 1;
     })
     .finally(() => {

@@ -1,3 +1,4 @@
+import { ConsoleLogger } from '@nestjs/common';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import type { ChannelModel, ConfirmChannel } from 'amqplib';
 import type { PoolClient } from 'pg';
@@ -54,7 +55,9 @@ describe('Continuous publisher process lifecycle', () => {
       );
     openMock.mockReset().mockResolvedValue({ connection, channel });
     sendMock.mockReset().mockResolvedValue(undefined);
-    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    log = jest
+      .spyOn(ConsoleLogger.prototype, 'log')
+      .mockImplementation(() => {});
   });
 
   afterEach(() => {

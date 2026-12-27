@@ -1,6 +1,9 @@
+import { ConsoleLogger, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { RunJobsService } from './run-jobs.service';
 import { openRunPublisher, publishRunMessage } from './run-publisher';
+
+const logger = new ConsoleLogger('SyncPublishRun', { json: true });
 
 export async function publishOneRun(): Promise<boolean> {
   const database = new DatabaseService();
@@ -23,16 +26,18 @@ export async function publishOneRun(): Promise<boolean> {
 }
 
 if (require.main === module) {
+  Logger.overrideLogger(logger);
+
   void publishOneRun()
     .then((published) => {
-      console.log(
+      logger.log(
         published
           ? 'Trabajo publicado y confirmado por RabbitMQ'
           : 'No hay trabajos pendientes disponibles',
       );
     })
     .catch(() => {
-      console.error('No se pudo publicar el trabajo pendiente');
+      logger.error('No se pudo publicar el trabajo pendiente');
       process.exitCode = 1;
     });
 }
