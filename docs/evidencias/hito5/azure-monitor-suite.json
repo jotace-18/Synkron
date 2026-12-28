@@ -1,0 +1,80 @@
+[
+  {
+    "metric": "Percentage CPU",
+    "points": [
+      {
+        "average": 15.975,
+        "timeStamp": "2026-12-28T21:35:00Z"
+      },
+      {
+        "average": 15.9,
+        "timeStamp": "2026-12-28T21:36:00Z"
+      },
+      {
+        "average": 15.725,
+        "timeStamp": "2026-12-28T21:37:00Z"
+      },
+      {
+        "average": 23.445,
+        "timeStamp": "2026-12-28T21:38:00Z"
+      },
+      {
+        "average": 29.43,
+        "timeStamp": "2026-12-28T21:39:00Z"
+      }
+    ],
+    "unit": "Percent"
+  },
+  {
+    "metric": "CPU Credits Remaining",
+    "points": [
+      {
+        "average": 67.11,
+        "timeStamp": "2026-12-28T21:35:00Z"
+      },
+      {
+        "average": 67.4,
+        "timeStamp": "2026-12-28T21:36:00Z"
+      },
+      {
+        "average": 67.62,
+        "timeStamp": "2026-12-28T21:37:00Z"
+      },
+      {
+        "average": 67.66,
+        "timeStamp": "2026-12-28T21:38:00Z"
+      },
+      {
+        "average": 67.77,
+        "timeStamp": "2026-12-28T21:39:00Z"
+      }
+    ],
+    "unit": "Count"
+  },
+  {
+    "metric": "Available Memory Bytes",
+    "points": [
+      {
+        "average": 2204631040.0,
+        "timeStamp": "2026-12-28T21:35:00Z"
+      },
+      {
+        "average": 2183135232.0,
+        "timeStamp": "2026-12-28T21:36:00Z"
+      },
+      {
+        "average": 2179465216.0,
+        "timeStamp": "2026-12-28T21:37:00Z"
+      },
+      {
+        "average": 2142765056.0,
+        "timeStamp": "2026-12-28T21:38:00Z"
+      },
+      {
+        "average": 2071986176.0,
+        "timeStamp": "2026-12-28T21:39:00Z"
+      }
+    ],
+    "unit": "Bytes"
+  }
+]

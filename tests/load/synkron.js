@@ -32,9 +32,17 @@ const profiles = {
 };
 const profile = __ENV.SYNKRON_LOAD_PROFILE || 'smoke';
 
-if (!Object.prototype.hasOwnProperty.call(profiles, profile)) {
-  throw new Error('Elige un perfil de k6: smoke, baseline, load, stress o recovery.');
+if (profile !== 'suite' && !Object.prototype.hasOwnProperty.call(profiles, profile)) {
+  throw new Error('Elige un perfil de k6: smoke, baseline, load, stress, recovery o suite.');
 }
+
+// Cada fase reserva dos segundos para terminar las iteraciones en curso.
+const suite = {
+  baseline: { ...profiles.baseline, gracefulStop: '2s' },
+  load: { ...profiles.load, startTime: '32s', gracefulStop: '2s' },
+  stress: { ...profiles.stress, startTime: '104s', gracefulStop: '2s' },
+  recovery: { ...profiles.recovery, startTime: '156s', gracefulStop: '2s' },
+};
 
 const requests = new Counter('synkron_requests');
 const requestDuration = new Trend('synkron_http_duration', true);
@@ -43,7 +51,7 @@ const serverErrors = new Rate('synkron_http_5xx');
 const transportErrors = new Rate('synkron_transport_errors');
 
 export const options = {
-  scenarios: { [profile]: profiles[profile] },
+  scenarios: profile === 'suite' ? suite : { [profile]: profiles[profile] },
   summaryTrendStats: ['avg', 'min', 'max', 'p(95)', 'p(99)'],
   thresholds: profile === 'smoke' ? { checks: ['rate==1'] } : {},
 };
@@ -82,6 +90,12 @@ export function setup() {
       },
     },
   );
+
+  if (login.status === 429) {
+    const retryAfter = login.headers['Retry-After'];
+    const wait = retryAfter ? ` Espera ${retryAfter} segundos.` : '';
+    throw new Error(`El inicio de sesión alcanzó el límite de intentos (HTTP 429).${wait}`);
+  }
 
   if (login.status !== 200) {
     throw new Error(`No se pudo iniciar sesión con la cuenta de prueba (HTTP ${login.status}).`);
