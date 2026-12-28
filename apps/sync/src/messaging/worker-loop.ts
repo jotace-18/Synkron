@@ -1,4 +1,7 @@
+import { Logger } from '@nestjs/common';
 import { setTimeout as delay } from 'node:timers/promises';
+
+const logger = new Logger('SyncWorker');
 
 export async function runWorkerLoop(
   runOnce: () => Promise<void>,
@@ -11,7 +14,7 @@ export async function runWorkerLoop(
       throw new Error('El worker terminó sin solicitarse una parada');
     } catch {
       if (signal.aborted) return;
-      console.error(
+      logger.error(
         'El worker perdió la conexión o falló; reintentará en 5 segundos',
       );
     }

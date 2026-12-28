@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runWorkerLoop } from './worker-loop';
 
@@ -11,7 +12,7 @@ describe('Worker reconnection loop', () => {
   beforeEach(() => {
     pause.mockReset();
     runOnce.mockReset();
-    log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
   });
   afterEach(() => log.mockRestore());
 

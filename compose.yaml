@@ -8,6 +8,16 @@ services:
     ports:
       - "127.0.0.1:3001:3000"
     init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     networks:
       - default
       - sync-data
@@ -64,6 +74,16 @@ services:
       - default
       - api-data
     init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     environment:
       PGHOST: api-db
       PGPORT: "5432"
@@ -380,6 +400,16 @@ services:
       context: ./apps/monitoring
       target: runtime
     init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     environment:
       PGHOST: monitoring-db
       PGPORT: "5432"
@@ -404,7 +434,7 @@ services:
       context: ./apps/monitoring
       target: runtime
     init: true
-    command: ["npm", "run", "rabbitmq:setup"]
+    command: ["node", "dist/messaging/setup-rabbitmq.js"]
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: "5672"
@@ -463,7 +493,7 @@ services:
       target: runtime
     init: true
     restart: on-failure
-    command: ["npm", "run", "rabbitmq:consumer"]
+    command: ["node", "dist/messaging/consumer-process.js"]
     environment:
       PGHOST: monitoring-db
       PGPORT: "5432"
@@ -490,6 +520,16 @@ services:
       context: ./apps/automation
       target: runtime
     init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     environment:
       PGHOST: automation-db
       PGPORT: "5432"
@@ -560,7 +600,7 @@ services:
       target: runtime
     init: true
     restart: on-failure
-    command: ["npm", "run", "scheduler"]
+    command: ["node", "dist/schedules/scheduler-process.js"]
     environment:
       PGHOST: automation-db
       PGPORT: "5432"
@@ -584,7 +624,7 @@ services:
       target: runtime
     init: true
     restart: on-failure
-    command: ["npm", "run", "rabbitmq:consumer"]
+    command: ["node", "dist/messaging/consumer-process.js"]
     environment:
       PGHOST: automation-db
       PGPORT: "5432"
@@ -611,7 +651,7 @@ services:
       target: runtime
     init: true
     restart: on-failure
-    command: ["npm", "run", "notifications:deliver"]
+    command: ["node", "dist/monitoring-client/notification-delivery-process.js"]
     environment:
       PGHOST: automation-db
       PGPORT: "5432"
@@ -635,7 +675,7 @@ services:
       target: runtime
     init: true
     restart: on-failure
-    command: ["npm", "run", "reminders"]
+    command: ["node", "dist/reminders/reminder-process.js"]
     environment:
       PGHOST: automation-db
       PGPORT: "5432"

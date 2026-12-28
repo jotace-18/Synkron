@@ -1,7 +1,10 @@
+import { ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DatabaseService } from '../database/database.service';
 import { NotificationDeliveryModule } from './notification-delivery.module';
 import { NotificationDispatcherService } from './notification-dispatcher.service';
+
+const logger = new ConsoleLogger('AutomationNotifications', { json: true });
 
 let stopping = false;
 let wakeUp: (() => void) | undefined;
@@ -28,7 +31,7 @@ async function main(): Promise<void> {
   const app = await NestFactory.createApplicationContext(
     NotificationDeliveryModule,
     {
-      logger: false,
+      logger,
       abortOnError: false,
     },
   );
@@ -41,7 +44,7 @@ async function main(): Promise<void> {
 
     const dispatcher = app.get(NotificationDispatcherService);
 
-    console.log('Envío de notificaciones de Automation activo');
+    logger.log('Envío de notificaciones de Automation activo');
 
     while (!stopping) {
       for (let index = 0; index < 20 && !stopping; index += 1) {
@@ -66,7 +69,7 @@ async function main(): Promise<void> {
 
 if (require.main === module) {
   void main().catch(() => {
-    console.error(
+    logger.error(
       'El envío de notificaciones de Automation se detuvo por un error',
     );
     process.exitCode = 1;

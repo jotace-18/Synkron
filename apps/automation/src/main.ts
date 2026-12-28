@@ -1,10 +1,13 @@
-import { configureApiDocs } from './docs/configure-api-docs';
+import { ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureApp } from './configure-app';
+import { configureApiDocs } from './docs/configure-api-docs';
+
+const logger = new ConsoleLogger('Automation', { json: true });
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { logger });
 
   configureApp(app);
   configureApiDocs(app);
@@ -14,6 +17,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch(() => {
-  console.error('No se pudo iniciar Automation');
+  logger.error('No se pudo iniciar Automation');
   process.exitCode = 1;
 });

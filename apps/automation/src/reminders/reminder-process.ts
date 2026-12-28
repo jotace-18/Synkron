@@ -1,8 +1,11 @@
+import { ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DatabaseService } from '../database/database.service';
 import { ReminderDispatcherService } from './reminder-dispatcher.service';
 import { ReminderPlannerService } from './reminder-planner.service';
 import { ReminderProcessingModule } from './reminder-processing.module';
+
+const logger = new ConsoleLogger('AutomationReminders', { json: true });
 
 let stopping = false;
 let wakeUp: (() => void) | undefined;
@@ -29,7 +32,7 @@ async function main(): Promise<void> {
   const app = await NestFactory.createApplicationContext(
     ReminderProcessingModule,
     {
-      logger: false,
+      logger,
       abortOnError: false,
     },
   );
@@ -45,14 +48,14 @@ async function main(): Promise<void> {
 
     let nextReviewAt = 0;
 
-    console.log('Recordatorios de Automation activos');
+    logger.log('Recordatorios de Automation activos');
 
     while (!stopping) {
       if (Date.now() >= nextReviewAt) {
         const created = await planner.prepareDue();
 
         if (created > 0) {
-          console.log(`Recordatorios generados: ${created}`);
+          logger.log({ message: 'Recordatorios generados', count: created });
         }
 
         nextReviewAt = Date.now() + 60_000;
@@ -80,7 +83,7 @@ async function main(): Promise<void> {
 
 if (require.main === module) {
   void main().catch(() => {
-    console.error(
+    logger.error(
       'El proceso de recordatorios de Automation se detuvo por un error',
     );
     process.exitCode = 1;

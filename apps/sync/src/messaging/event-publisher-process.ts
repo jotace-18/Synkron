@@ -1,7 +1,10 @@
+import { ConsoleLogger, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { EventOutboxService } from './event-outbox.service';
 import { openEventPublisher, publishSyncEvent } from './event-publisher';
 import { runPublisherLoop } from './publisher-loop';
+
+const logger = new ConsoleLogger('SyncEventPublisher', { json: true });
 
 export async function runEventPublisherProcess(
   signal: AbortSignal,
@@ -14,7 +17,7 @@ export async function runEventPublisherProcess(
     try {
       const outbox = new EventOutboxService(database);
 
-      console.log('Publicador de eventos activo');
+      logger.log('Publicador de eventos activo');
 
       await runPublisherLoop(
         () => outbox.publishNext((event) => publishSyncEvent(channel, event)),
@@ -29,6 +32,8 @@ export async function runEventPublisherProcess(
 }
 
 if (require.main === module) {
+  Logger.overrideLogger(logger);
+
   const controller = new AbortController();
   const stop = () => controller.abort();
 
@@ -37,7 +42,7 @@ if (require.main === module) {
 
   void runEventPublisherProcess(controller.signal)
     .catch(() => {
-      console.error('El publicador de eventos se ha detenido por un error');
+      logger.error('El publicador de eventos se ha detenido por un error');
       process.exitCode = 1;
     })
     .finally(() => {

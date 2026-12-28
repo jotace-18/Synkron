@@ -1,9 +1,12 @@
+import { ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DatabaseService } from '../database/database.service';
 import { SyncRequestDispatcherService } from '../sync-requests/sync-request-dispatcher.service';
 import { SchedulerService } from './scheduler.service';
 import { SchedulingModule } from './scheduling.module';
 import { RuleSyncDispatcherService } from '../rules/rule-sync-dispatcher.service';
+
+const logger = new ConsoleLogger('AutomationScheduler', { json: true });
 
 let stopping = false;
 let wakeUp: (() => void) | undefined;
@@ -28,7 +31,7 @@ async function pause(): Promise<void> {
 
 async function main(): Promise<void> {
   const app = await NestFactory.createApplicationContext(SchedulingModule, {
-    logger: false,
+    logger,
     abortOnError: false,
   });
 
@@ -42,7 +45,7 @@ async function main(): Promise<void> {
     const dispatcher = app.get(SyncRequestDispatcherService);
     const ruleDispatcher = app.get(RuleSyncDispatcherService);
 
-    console.log('Planificador de Automation activo');
+    logger.log('Planificador de Automation activo');
 
     while (!stopping) {
       await scheduler.prepareDue();
@@ -54,7 +57,11 @@ async function main(): Promise<void> {
           break;
         }
 
-        console.log(`Solicitud ${result.request_id}: ${result.status}`);
+        logger.log({
+          message: 'Solicitud de sincronización procesada',
+          requestId: result.request_id,
+          status: result.status,
+        });
       }
 
       for (let index = 0; index < 20 && !stopping; index += 1) {
@@ -75,7 +82,7 @@ async function main(): Promise<void> {
 
 if (require.main === module) {
   void main().catch(() => {
-    console.error('El planificador de Automation se detuvo por un error');
+    logger.error('El planificador de Automation se detuvo por un error');
     process.exitCode = 1;
   });
 }

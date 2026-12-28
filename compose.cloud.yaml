@@ -372,9 +372,8 @@ services:
     image: ghcr.io/jotace-18/synkron-monitoring:${SYNKRON_IMAGE_TAG:?Falta SYNKRON_IMAGE_TAG}
     init: true
     command:
-      - npm
-      - run
-      - rabbitmq:setup
+      - node
+      - dist/messaging/setup-rabbitmq.js
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: '5672'
@@ -596,7 +595,7 @@ services:
         - CMD
         - node
         - -e
-        - 'fetch(''http://127.0.0.1:3000/'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+        - 'fetch(''http://127.0.0.1:3000/healthz'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
       interval: 10s
       timeout: 5s
       retries: 10
@@ -635,7 +634,7 @@ services:
         - CMD
         - node
         - -e
-        - 'fetch(''http://127.0.0.1:3000/'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+        - 'fetch(''http://127.0.0.1:3000/healthz'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
       interval: 10s
       timeout: 5s
       retries: 10
@@ -738,9 +737,8 @@ services:
     init: true
     restart: unless-stopped
     command:
-      - npm
-      - run
-      - rabbitmq:consumer
+      - node
+      - dist/messaging/consumer-process.js
     environment:
       PGHOST: monitoring-db
       PGPORT: '5432'
@@ -771,9 +769,8 @@ services:
     init: true
     restart: unless-stopped
     command:
-      - npm
-      - run
-      - scheduler
+      - node
+      - dist/schedules/scheduler-process.js
     environment:
       PGHOST: automation-db
       PGPORT: '5432'
@@ -799,9 +796,8 @@ services:
     init: true
     restart: unless-stopped
     command:
-      - npm
-      - run
-      - rabbitmq:consumer
+      - node
+      - dist/messaging/consumer-process.js
     environment:
       PGHOST: automation-db
       PGPORT: '5432'
@@ -830,9 +826,8 @@ services:
     init: true
     restart: unless-stopped
     command:
-      - npm
-      - run
-      - notifications:deliver
+      - node
+      - dist/monitoring-client/notification-delivery-process.js
     environment:
       PGHOST: automation-db
       PGPORT: '5432'
@@ -858,9 +853,8 @@ services:
     init: true
     restart: unless-stopped
     command:
-      - npm
-      - run
-      - reminders
+      - node
+      - dist/reminders/reminder-process.js
     environment:
       PGHOST: automation-db
       PGPORT: '5432'

@@ -1,4 +1,4 @@
-import type { INestApplicationContext } from '@nestjs/common';
+import { ConsoleLogger, type INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { ChannelModel } from 'amqplib';
 import { DatabaseService } from '../database/database.service';
@@ -6,6 +6,8 @@ import { RuleProcessingModule } from '../rules/rule-processing.module';
 import { RuleProcessorService } from '../rules/rule-processor.service';
 import { startAutomationConsumer } from './automation-consumer';
 import { connectRabbitmq } from './rabbitmq-connection';
+
+const logger = new ConsoleLogger('AutomationConsumer', { json: true });
 
 let app: INestApplicationContext | undefined;
 let connection: ChannelModel | undefined;
@@ -33,7 +35,7 @@ async function stop(failed: boolean): Promise<void> {
 
 function requestStop(failed: boolean): void {
   void stop(failed).catch(() => {
-    console.error('No se pudo cerrar Automation correctamente');
+    logger.error('No se pudo cerrar Automation correctamente');
     process.exitCode = 1;
   });
 }
@@ -43,13 +45,13 @@ function onFailure(): void {
     return;
   }
 
-  console.error('El consumidor de Automation se ha detenido por un error');
+  logger.error('El consumidor de Automation se ha detenido por un error');
   requestStop(true);
 }
 
 async function main(): Promise<void> {
   app = await NestFactory.createApplicationContext(RuleProcessingModule, {
-    logger: false,
+    logger,
     abortOnError: false,
   });
 
@@ -74,7 +76,7 @@ async function main(): Promise<void> {
   );
 
   if (!stopping) {
-    console.log('Consumidor de Automation activo');
+    logger.log('Consumidor de Automation activo');
   }
 }
 
