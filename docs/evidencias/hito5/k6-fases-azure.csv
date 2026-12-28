@@ -1,0 +1,5 @@
+fase,duracion_s,vus_max,peticiones,peticiones_por_s,p95_ms,p99_ms,http_5xx,http_inesperado,fallos_transporte
+baseline,30,2,184,6.13,128.61,148.29,0,0,0
+load,70,25,3500,50.00,72.82,124.27,0,0,0
+stress,50,50,6622,132.44,168.17,252.52,0,0,0
+recovery,30,2,188,6.27,114.21,151.21,0,0,0

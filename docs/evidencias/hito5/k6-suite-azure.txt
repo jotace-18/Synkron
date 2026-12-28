@@ -1,0 +1,38 @@
+Inicio UTC 2026-12-28T21:35:51Z
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 10494   56.057826/s
+    checks_succeeded...: 100.00% 10494 out of 10494
+    checks_failed......: 0.00%   0 out of 10494
+
+    ✓ la portada responde con HTML
+    ✓ la agenda responde con una lista
+
+    CUSTOM
+    synkron_http_5xx...............: 0.00%  0 out of 10494
+    synkron_http_duration..........: avg=71.52ms  min=49.69ms  max=926.47ms p(95)=129.29ms p(99)=246.65ms
+    synkron_http_unexpected........: 0.00%  0 out of 10494
+    synkron_requests...............: 10494  56.057826/s
+    synkron_transport_errors.......: 0.00%  0 out of 10494
+
+    HTTP
+    http_req_duration..............: avg=71.53ms  min=49.69ms  max=926.47ms p(95)=129.36ms p(99)=246.65ms
+      { expected_response:true }...: avg=71.53ms  min=49.69ms  max=926.47ms p(95)=129.36ms p(99)=246.65ms
+    http_req_failed................: 0.00%  0 out of 10496
+    http_reqs......................: 10496  56.06851/s
+
+    EXECUTION
+    iteration_duration.............: avg=645.52ms min=605.73ms max=1.53s    p(95)=768.2ms  p(99)=981.05ms
+    iterations.....................: 5247   28.028913/s
+    vus............................: 2      min=0          max=50
+    vus_max........................: 50     min=50         max=50
+
+    NETWORK
+    data_received..................: 8.4 MB 45 kB/s
+    data_sent......................: 538 kB 2.9 kB/s
+
+
+
+Fin UTC 2026-12-28T21:38:59Z
